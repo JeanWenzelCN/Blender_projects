@@ -186,21 +186,21 @@ def build_materials():
 
     # --- building facade variants ------------------------------------------
     M['facades'] = [
-        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.46, strength=2.0,
+        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.46, strength=1.5,
                    warm=(1.0, 0.60, 0.28), cool=(0.72, 0.84, 1.0)),
-        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.38, strength=1.8,
+        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.38, strength=1.4,
                    warm=(1.0, 0.68, 0.38), cool=(0.60, 0.80, 1.0), glass=(0.022, 0.028, 0.040)),
-        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.55, strength=1.4,
+        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.55, strength=1.1,
                    warm=(1.0, 0.55, 0.22), cool=(0.85, 0.86, 0.80), glass=(0.018, 0.017, 0.016),
                    metal=0.05, rough=0.45),
-        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.30, strength=2.4,
+        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.30, strength=1.7,
                    warm=(1.0, 0.74, 0.46), cool=(0.56, 0.78, 1.0), glass=(0.016, 0.020, 0.030),
                    metal=0.55, rough=0.14),
     ]
 
     # --- hero tower cladding (Raffles) -------------------------------------
     M['hero_tower'] = mat_facade('CTM_raffles_tower', cell_w=3.3, floor_h=4.1, lit=0.55,
-                                 strength=2.6, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
+                                 strength=1.5, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
                                  glass=(0.020, 0.026, 0.038), rough=0.10, metal=0.72,
                                  mortar=0.14)
 
@@ -227,7 +227,7 @@ def build_materials():
     vm = nt.nodes.new('ShaderNodeVectorMath')
     vm.operation = 'SCALE'
     L.new(K.out_sock(br, 'Color', 0), vm.inputs[0])
-    vm.inputs[3].default_value = 2.0
+    vm.inputs[3].default_value = 1.4
     L.new(vm.outputs[0], K.in_sock(b, ['Emission Color', 'Emission']))
     K.set_in(b, 'Emission Strength', 1.0)
     M['crystal'] = m
@@ -1043,7 +1043,7 @@ def build_lights(sc, sun_dir):
     # Raffles facade uplights (volumetric shafts)
     for i, (x, y) in enumerate([(-150, 60), (0, 90), (140, 50), (240, 0)]):
         add_spot('RFT_uplight%d' % i, (x, y - 4, PEN_TOP + 2.0),
-                 (x, y - 10, PEN_TOP + 200.0), 260000.0, (0.82, 0.90, 1.0),
+                 (x, y - 10, PEN_TOP + 200.0), 5000.0, (0.82, 0.90, 1.0),
                  size=6.0, angle=30.0)
     # plaza warm floods
     add_spot('plaza_flood', (250.0, 0.0, 70.0), (300.0, 0.0, 18.0), 22000.0,
