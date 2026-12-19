@@ -1,0 +1,106 @@
+name: CTM Rain Render
+
+# ---------------------------------------------------------------------------
+# Chongqing / Chaotianmen rainy-dusk scene.
+# Everything is rendered on GitHub-hosted runners (Cycles, CPU).
+# Manual run:  Actions -> "CTM Rain Render" -> Run workflow
+#   mode = preview  -> 360px, 10 spp smoke test (~1 min)
+#   mode = still    -> 3 hero frames at 960px / 40 spp
+#   mode = anim     -> 72 frames at 480px / 16 spp  (+ mp4)
+#   mode = both     -> stills + animation
+# ---------------------------------------------------------------------------
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview | still | anim | both"
+        type: choice
+        default: "preview"
+        options: ["preview", "still", "anim", "both"]
+      still_w:
+        description: "still width px"
+        default: "960"
+      still_samples:
+        description: "still samples"
+        default: "40"
+      anim_w:
+        description: "animation width px"
+        default: "480"
+      anim_samples:
+        description: "animation samples"
+        default: "16"
+      frames:
+        description: "animation frames (24 fps)"
+        default: "72"
+      exposure:
+        description: "view exposure (EV)"
+        default: "0.0"
+  push:
+    paths:
+      - "scenes/**"
+      - ".github/**"
+
+env:
+  OUT_DIR: render_out
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xz-utils libx11-6 libxi6 libxxf86vm1 \
+            libxfixes3 libxrender1 libsm6 libgl1 libglu1-mesa libegl1 \
+            libxkbcommon0 libfontconfig1 libgomp1 ffmpeg > /tmp/apt.log 2>&1 \
+            || tail -40 /tmp/apt.log
+
+      - name: Install Blender (runner only)
+        run: bash .github/scripts/setup_blender.sh
+
+      - name: Render scene
+        env:
+          RENDER_MODE: ${{ inputs.mode || 'preview' }}
+          STILL_W: ${{ inputs.still_w || '960' }}
+          STILL_SAMPLES: ${{ inputs.still_samples || '40' }}
+          ANIM_W: ${{ inputs.anim_w || '480' }}
+          ANIM_SAMPLES: ${{ inputs.anim_samples || '16' }}
+          ANIM_FRAMES: ${{ inputs.frames || '72' }}
+          EXPOSURE: ${{ inputs.exposure || '0.0' }}
+          TIME_BUDGET_S: "5400"
+        run: |
+          set -o pipefail
+          "$BLENDER_BIN" -b --factory-startup -P scenes/chaotianmen_rain.py 2>&1 | tee render.log
+          echo "== tail =="
+          grep -E "^\[CTM\]" render.log | tail -30
+
+      - name: Encode preview video
+        if: always()
+        run: bash .github/scripts/make_video.sh
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### CTM Rain Render";
+            echo '```';
+            grep -E "^\[CTM\]" render.log | tail -80 || true;
+            echo '```';
+            ls -la render_out 2>/dev/null || true;
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaotianmen-rain-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            render_out/**
+            render.log
+          if-no-files-found: warn
+          retention-days: 30
