@@ -1,0 +1,11 @@
+# rendered output (artifacts, never committed)
+render_out/
+render.log
+*.mp4
+
+# CJK font is fetched by the workflow at run time
+scenes/fonts/
+
+# python
+__pycache__/
+*.pyc
