@@ -186,21 +186,21 @@ def build_materials():
 
     # --- building facade variants ------------------------------------------
     M['facades'] = [
-        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.46, strength=1.5,
+        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.20, strength=1.8,
                    warm=(1.0, 0.60, 0.28), cool=(0.72, 0.84, 1.0)),
-        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.38, strength=1.4,
+        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.17, strength=1.7,
                    warm=(1.0, 0.68, 0.38), cool=(0.60, 0.80, 1.0), glass=(0.022, 0.028, 0.040)),
-        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.55, strength=1.1,
+        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.28, strength=1.4,
                    warm=(1.0, 0.55, 0.22), cool=(0.85, 0.86, 0.80), glass=(0.018, 0.017, 0.016),
                    metal=0.05, rough=0.45),
-        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.30, strength=1.7,
+        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.13, strength=2.0,
                    warm=(1.0, 0.74, 0.46), cool=(0.56, 0.78, 1.0), glass=(0.016, 0.020, 0.030),
                    metal=0.55, rough=0.14),
     ]
 
     # --- hero tower cladding (Raffles) -------------------------------------
-    M['hero_tower'] = mat_facade('CTM_raffles_tower', cell_w=3.3, floor_h=4.1, lit=0.55,
-                                 strength=1.5, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
+    M['hero_tower'] = mat_facade('CTM_raffles_tower', cell_w=3.3, floor_h=4.1, lit=0.28,
+                                 strength=1.9, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
                                  glass=(0.020, 0.026, 0.038), rough=0.10, metal=0.72,
                                  mortar=0.14)
 
@@ -227,27 +227,27 @@ def build_materials():
     vm = nt.nodes.new('ShaderNodeVectorMath')
     vm.operation = 'SCALE'
     L.new(K.out_sock(br, 'Color', 0), vm.inputs[0])
-    vm.inputs[3].default_value = 1.4
+    vm.inputs[3].default_value = 1.0
     L.new(vm.outputs[0], K.in_sock(b, ['Emission Color', 'Emission']))
     K.set_in(b, 'Emission Strength', 1.0)
     M['crystal'] = m
 
     # --- neon palette ------------------------------------------------------
     M['neon'] = [
-        mat_emit('neon_cyan', C(0.30, 0.90, 1.0), 7.0),
-        mat_emit('neon_magenta', C(1.0, 0.28, 0.72), 6.0),
-        mat_emit('neon_red', C(1.0, 0.20, 0.14), 7.5),
-        mat_emit('neon_amber', C(1.0, 0.66, 0.22), 6.5),
-        mat_emit('neon_green', C(0.32, 1.0, 0.55), 5.5),
-        mat_emit('neon_white', C(0.86, 0.92, 1.0), 5.0),
+        mat_emit('neon_cyan', C(0.30, 0.90, 1.0), 4.2),
+        mat_emit('neon_magenta', C(1.0, 0.28, 0.72), 3.6),
+        mat_emit('neon_red', C(1.0, 0.20, 0.14), 4.5),
+        mat_emit('neon_amber', C(1.0, 0.66, 0.22), 3.9),
+        mat_emit('neon_green', C(0.32, 1.0, 0.55), 3.3),
+        mat_emit('neon_white', C(0.86, 0.92, 1.0), 3.0),
     ]
-    M['lamp'] = mat_emit('lamp_warm', C(1.0, 0.74, 0.42), 13.0)
-    M['lamp_cool'] = mat_emit('lamp_cool', C(0.82, 0.90, 1.0), 9.0)
-    M['avlight'] = mat_emit('av_red', C(1.0, 0.12, 0.06), 16.0)
-    M['trail_red'] = mat_emit('trail_red', C(1.0, 0.13, 0.06), 4.5)
-    M['trail_white'] = mat_emit('trail_white', C(1.0, 0.86, 0.62), 4.5)
+    M['lamp'] = mat_emit('lamp_warm', C(1.0, 0.74, 0.42), 6.0)
+    M['lamp_cool'] = mat_emit('lamp_cool', C(0.82, 0.90, 1.0), 2.0)
+    M['avlight'] = mat_emit('av_red', C(1.0, 0.12, 0.06), 8.0)
+    M['trail_red'] = mat_emit('trail_red', C(1.0, 0.13, 0.06), 1.6)
+    M['trail_white'] = mat_emit('trail_white', C(1.0, 0.86, 0.62), 1.6)
     M['foam'] = mat_simple('CTM_foam', (0.30, 0.34, 0.38), rough=0.5,
-                           emit=C(0.6, 0.7, 0.8), estr=0.08)
+                           emit=C(0.6, 0.7, 0.8), estr=0.03)
     M['rain'] = mat_rain('CTM_rain', strength=1.0 if CFG['rain'] <= 1.0 else 1.4)
     return M
 
@@ -854,25 +854,25 @@ def build_signs(M):
     if FONT is None:
         return
     # 朝天门 on the dock terminal, facing the confluence
-    add_text('朝天门', (448.0, 112.0, 34.0), 13.0, mat_emit('txt_ctm', C(0.55, 0.95, 1.0), 8.0),
+    add_text('朝天门', (448.0, 112.0, 34.0), 13.0, mat_emit('txt_ctm', C(0.55, 0.95, 1.0), 4.0),
              normal=(1, 0, 0))
     # 来福士 on the Crystal (north face)
-    add_text('来福士', (-30.0, 118.0, 251.0), 11.0, mat_emit('txt_rfs', C(0.85, 0.95, 1.0), 7.0),
+    add_text('来福士', (-30.0, 118.0, 251.0), 11.0, mat_emit('txt_rfs', C(0.85, 0.95, 1.0), 3.5),
              normal=(0, 1, 0))
     # 洪崖洞 above the stilted houses
-    add_text('洪崖洞', (-460.0, 302.0, 82.0), 12.0, mat_emit('txt_hyd', C(1.0, 0.62, 0.22), 7.0),
+    add_text('洪崖洞', (-460.0, 302.0, 82.0), 12.0, mat_emit('txt_hyd', C(1.0, 0.62, 0.22), 3.5),
              normal=(0, 1, 0))
     # 重庆 on a Nan'an tower across the Yangtze
-    add_text('重庆', (620.0, -800.0, 176.0), 58.0, mat_emit('txt_cq', C(1.0, 0.36, 0.18), 9.0),
+    add_text('重庆', (620.0, -800.0, 176.0), 58.0, mat_emit('txt_cq', C(1.0, 0.36, 0.18), 4.5),
              normal=(0, 1, 0))
     # 两江游 on the big cruise boat
-    add_text('两江游', (404.0, 306.0, 19.0), 8.0, mat_emit('txt_ljy', C(1.0, 0.32, 0.78), 7.0),
+    add_text('两江游', (404.0, 306.0, 19.0), 8.0, mat_emit('txt_ljy', C(1.0, 0.32, 0.78), 3.5),
              normal=(0, 1, 0))
     # 重庆大剧院 on the north bank theatre
-    add_text('大剧院', (330.0, 610.0, 62.0), 14.0, mat_emit('txt_djy', C(0.42, 0.92, 1.0), 6.0),
+    add_text('大剧院', (330.0, 610.0, 62.0), 14.0, mat_emit('txt_djy', C(0.42, 0.92, 1.0), 3.0),
              normal=(0, -1, 0))
     # 火锅 on a low riverside building
-    add_text('火锅', (150.0, -420.0, 44.0), 9.0, mat_emit('txt_hg', C(1.0, 0.24, 0.2), 6.0),
+    add_text('火锅', (150.0, -420.0, 44.0), 9.0, mat_emit('txt_hg', C(1.0, 0.24, 0.2), 3.0),
              normal=(0, 1, 0))
 
 
