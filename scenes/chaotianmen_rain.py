@@ -186,21 +186,21 @@ def build_materials():
 
     # --- building facade variants ------------------------------------------
     M['facades'] = [
-        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.24, strength=3.4,
+        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.24, strength=1.6,
                    warm=(1.0, 0.60, 0.28), cool=(0.72, 0.84, 1.0)),
-        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.20, strength=3.2,
+        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.20, strength=1.5,
                    warm=(1.0, 0.68, 0.38), cool=(0.60, 0.80, 1.0), glass=(0.022, 0.028, 0.040)),
-        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.32, strength=2.6,
+        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.32, strength=1.3,
                    warm=(1.0, 0.55, 0.22), cool=(0.85, 0.86, 0.80), glass=(0.018, 0.017, 0.016),
                    metal=0.05, rough=0.45),
-        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.16, strength=3.6,
+        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.16, strength=1.7,
                    warm=(1.0, 0.74, 0.46), cool=(0.56, 0.78, 1.0), glass=(0.016, 0.020, 0.030),
                    metal=0.55, rough=0.14),
     ]
 
     # --- hero tower cladding (Raffles) -------------------------------------
-    M['hero_tower'] = mat_facade('CTM_raffles_tower', cell_w=3.3, floor_h=4.1, lit=0.34,
-                                 strength=3.4, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
+    M['hero_tower'] = mat_facade('CTM_raffles_tower', cell_w=3.3, floor_h=4.1, lit=0.28,
+                                 strength=1.3, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
                                  glass=(0.020, 0.026, 0.038), rough=0.10, metal=0.72,
                                  mortar=0.14)
 
@@ -227,7 +227,7 @@ def build_materials():
     vm = nt.nodes.new('ShaderNodeVectorMath')
     vm.operation = 'SCALE'
     L.new(K.out_sock(br, 'Color', 0), vm.inputs[0])
-    vm.inputs[3].default_value = 1.6
+    vm.inputs[3].default_value = 1.0
     L.new(vm.outputs[0], K.in_sock(b, ['Emission Color', 'Emission']))
     K.set_in(b, 'Emission Strength', 1.0)
     M['crystal'] = m
@@ -932,11 +932,11 @@ def build_traffic(M):
 def build_fog(M):
     f = CFG['fog']
     # global haze
-    m1 = mat_volume('CTM_haze', color=(0.66, 0.72, 0.86), density=0.00026 * f,
+    m1 = mat_volume('CTM_haze', color=(0.66, 0.72, 0.86), density=0.00032 * f,
                     anisotropy=0.55)
     ob = box('HAZE', 9000.0, 9000.0, 1200.0, (0, 0, -100), mat=m1)
     # low river mist (noise modulated, fades out with height)
-    m2 = mat_volume('CTM_mist', color=(0.78, 0.82, 0.92), density=0.0022 * f,
+    m2 = mat_volume('CTM_mist', color=(0.78, 0.82, 0.92), density=0.0026 * f,
                     anisotropy=0.72, noise_scale=0.0022, noise_lo=0.10, noise_hi=1.0,
                     z_fade=(0.0, 130.0))
     box('MIST', 6000.0, 6000.0, 130.0, (0, 0, 0), mat=m2)
