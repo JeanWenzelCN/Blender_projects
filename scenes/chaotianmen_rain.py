@@ -959,7 +959,7 @@ def build_rain(M, rig=None, counts=19000):
         dx = rnd.uniform(-0.16, 0.04) * L
         dy = rnd.uniform(-0.16, 0.04) * L
         val = rnd.random() ** 2.2
-        c = (0.42 * val, 0.58 * val, 0.86 * val, 1.0)
+        c = (0.70 * val, 0.95 * val, 1.40 * val, 1.0)
         for k in range(2):
             if k == 0:
                 ox, oy = w, 0.0
@@ -1151,6 +1151,13 @@ def setup_camera(sc, n_frames):
 # ============================================================================
 #  RENDER SETUP
 # ============================================================================
+def exposure_for_frame(f, n_frames):
+    """Auto-exposure ramp: the camera starts low over the dark river (needs
+    more exposure) and ends right next to the lit towers (needs less)."""
+    t = (f - 1) / max(1.0, n_frames - 1.0)
+    return CFG['exposure'] + 0.55 - 0.85 * t
+
+
 def setup_render(sc, samples, w, h, anim=False, exposure=0.0):
     sc.render.engine = 'CYCLES'
     sc.render.resolution_x = w
@@ -1286,6 +1293,11 @@ def setup_compositor(sc):
 def render_still(sc, frame, path, w, samples, exposure):
     setup_render(sc, samples, w, 0, anim=False, exposure=exposure)
     sc.frame_set(frame)
+    try:
+        sc.view_settings.exposure = exposure_for_frame(frame, sc.frame_end)
+    except Exception:
+        pass
+    LOG('still f=%d  exposure %.2f EV' % (frame, sc.view_settings.exposure))
     sc.render.filepath = path
     t = time.time()
     bpy.ops.render.render(write_still=True)
@@ -1368,6 +1380,10 @@ def main():
         for f in range(1, n_frames + 1):
             p = os.path.join(out, 'anim', 'frame_%04d.png' % f)
             sc.frame_set(f)
+            try:
+                sc.view_settings.exposure = exposure_for_frame(f, n_frames)
+            except Exception:
+                pass
             sc.render.filepath = p
             t = time.time()
             bpy.ops.render.render(write_still=True)
