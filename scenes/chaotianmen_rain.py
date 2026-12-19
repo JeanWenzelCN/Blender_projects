@@ -1155,7 +1155,7 @@ def exposure_for_frame(f, n_frames):
     """Auto-exposure ramp: the camera starts low over the dark river (needs
     more exposure) and ends right next to the lit towers (needs less)."""
     t = (f - 1) / max(1.0, n_frames - 1.0)
-    return CFG['exposure'] + 0.55 - 0.85 * t
+    return CFG['exposure'] + 0.70 - 1.20 * t
 
 
 def setup_render(sc, samples, w, h, anim=False, exposure=0.0):
