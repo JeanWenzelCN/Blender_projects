@@ -186,21 +186,21 @@ def build_materials():
 
     # --- building facade variants ------------------------------------------
     M['facades'] = [
-        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.46, strength=11.0,
+        mat_facade('CTM_fac_warm', cell_w=2.9, floor_h=3.5, lit=0.46, strength=2.0,
                    warm=(1.0, 0.60, 0.28), cool=(0.72, 0.84, 1.0)),
-        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.38, strength=10.0,
+        mat_facade('CTM_fac_cool', cell_w=2.6, floor_h=3.8, lit=0.38, strength=1.8,
                    warm=(1.0, 0.68, 0.38), cool=(0.60, 0.80, 1.0), glass=(0.022, 0.028, 0.040)),
-        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.55, strength=8.0,
+        mat_facade('CTM_fac_old', cell_w=3.4, floor_h=3.1, lit=0.55, strength=1.4,
                    warm=(1.0, 0.55, 0.22), cool=(0.85, 0.86, 0.80), glass=(0.018, 0.017, 0.016),
                    metal=0.05, rough=0.45),
-        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.30, strength=13.0,
+        mat_facade('CTM_fac_office', cell_w=2.4, floor_h=4.0, lit=0.30, strength=2.4,
                    warm=(1.0, 0.74, 0.46), cool=(0.56, 0.78, 1.0), glass=(0.016, 0.020, 0.030),
                    metal=0.55, rough=0.14),
     ]
 
     # --- hero tower cladding (Raffles) -------------------------------------
     M['hero_tower'] = mat_facade('CTM_raffles_tower', cell_w=3.3, floor_h=4.1, lit=0.55,
-                                 strength=16.0, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
+                                 strength=2.6, warm=(0.92, 0.95, 1.0), cool=(1.0, 0.86, 0.62),
                                  glass=(0.020, 0.026, 0.038), rough=0.10, metal=0.72,
                                  mortar=0.14)
 
@@ -227,27 +227,27 @@ def build_materials():
     vm = nt.nodes.new('ShaderNodeVectorMath')
     vm.operation = 'SCALE'
     L.new(K.out_sock(br, 'Color', 0), vm.inputs[0])
-    vm.inputs[3].default_value = 7.0
+    vm.inputs[3].default_value = 2.0
     L.new(vm.outputs[0], K.in_sock(b, ['Emission Color', 'Emission']))
     K.set_in(b, 'Emission Strength', 1.0)
     M['crystal'] = m
 
     # --- neon palette ------------------------------------------------------
     M['neon'] = [
-        mat_emit('neon_cyan', C(0.30, 0.90, 1.0), 22.0),
-        mat_emit('neon_magenta', C(1.0, 0.28, 0.72), 20.0),
-        mat_emit('neon_red', C(1.0, 0.20, 0.14), 24.0),
-        mat_emit('neon_amber', C(1.0, 0.66, 0.22), 22.0),
-        mat_emit('neon_green', C(0.32, 1.0, 0.55), 18.0),
-        mat_emit('neon_white', C(0.86, 0.92, 1.0), 16.0),
+        mat_emit('neon_cyan', C(0.30, 0.90, 1.0), 7.0),
+        mat_emit('neon_magenta', C(1.0, 0.28, 0.72), 6.0),
+        mat_emit('neon_red', C(1.0, 0.20, 0.14), 7.5),
+        mat_emit('neon_amber', C(1.0, 0.66, 0.22), 6.5),
+        mat_emit('neon_green', C(0.32, 1.0, 0.55), 5.5),
+        mat_emit('neon_white', C(0.86, 0.92, 1.0), 5.0),
     ]
-    M['lamp'] = mat_emit('lamp_warm', C(1.0, 0.74, 0.42), 42.0)
-    M['lamp_cool'] = mat_emit('lamp_cool', C(0.82, 0.90, 1.0), 30.0)
-    M['avlight'] = mat_emit('av_red', C(1.0, 0.12, 0.06), 60.0)
-    M['trail_red'] = mat_emit('trail_red', C(1.0, 0.13, 0.06), 14.0)
-    M['trail_white'] = mat_emit('trail_white', C(1.0, 0.86, 0.62), 14.0)
+    M['lamp'] = mat_emit('lamp_warm', C(1.0, 0.74, 0.42), 13.0)
+    M['lamp_cool'] = mat_emit('lamp_cool', C(0.82, 0.90, 1.0), 9.0)
+    M['avlight'] = mat_emit('av_red', C(1.0, 0.12, 0.06), 16.0)
+    M['trail_red'] = mat_emit('trail_red', C(1.0, 0.13, 0.06), 4.5)
+    M['trail_white'] = mat_emit('trail_white', C(1.0, 0.86, 0.62), 4.5)
     M['foam'] = mat_simple('CTM_foam', (0.30, 0.34, 0.38), rough=0.5,
-                           emit=C(0.6, 0.7, 0.8), estr=0.25)
+                           emit=C(0.6, 0.7, 0.8), estr=0.08)
     M['rain'] = mat_rain('CTM_rain', strength=1.0 if CFG['rain'] <= 1.0 else 1.4)
     return M
 
@@ -282,14 +282,14 @@ def build_world(sc):
     cr = ramp.color_ramp
     cr.interpolation = 'EASE'
     stops = [
-        (0.00, K.sc(C(0.06, 0.06, 0.08), 1.0)),
-        (0.44, K.sc(C(0.10, 0.10, 0.13), 1.0)),
-        (0.492, K.sc(C(0.60, 0.34, 0.22), 1.25)),
-        (0.515, K.sc(C(0.85, 0.50, 0.28), 1.35)),
-        (0.545, K.sc(C(0.42, 0.30, 0.42), 0.95)),
-        (0.60, K.sc(C(0.15, 0.19, 0.36), 0.95)),
-        (0.74, K.sc(C(0.045, 0.065, 0.16), 0.95)),
-        (1.00, K.sc(C(0.012, 0.020, 0.055), 0.9)),
+        (0.00, K.sc(C(0.06, 0.06, 0.08), 0.50)),
+        (0.44, K.sc(C(0.10, 0.10, 0.13), 0.50)),
+        (0.492, K.sc(C(0.60, 0.34, 0.22), 0.62)),
+        (0.515, K.sc(C(0.85, 0.50, 0.28), 0.70)),
+        (0.545, K.sc(C(0.42, 0.30, 0.42), 0.50)),
+        (0.60, K.sc(C(0.15, 0.19, 0.36), 0.50)),
+        (0.74, K.sc(C(0.045, 0.065, 0.16), 0.50)),
+        (1.00, K.sc(C(0.012, 0.020, 0.055), 0.45)),
     ]
     cr.elements[0].position = stops[0][0]
     cr.elements[0].color = (*stops[0][1], 1.0)
@@ -854,25 +854,25 @@ def build_signs(M):
     if FONT is None:
         return
     # 朝天门 on the dock terminal, facing the confluence
-    add_text('朝天门', (448.0, 112.0, 34.0), 13.0, mat_emit('txt_ctm', C(0.55, 0.95, 1.0), 26.0),
+    add_text('朝天门', (448.0, 112.0, 34.0), 13.0, mat_emit('txt_ctm', C(0.55, 0.95, 1.0), 8.0),
              normal=(1, 0, 0))
     # 来福士 on the Crystal (north face)
-    add_text('来福士', (-30.0, 118.0, 251.0), 11.0, mat_emit('txt_rfs', C(0.85, 0.95, 1.0), 22.0),
+    add_text('来福士', (-30.0, 118.0, 251.0), 11.0, mat_emit('txt_rfs', C(0.85, 0.95, 1.0), 7.0),
              normal=(0, 1, 0))
     # 洪崖洞 above the stilted houses
-    add_text('洪崖洞', (-460.0, 302.0, 82.0), 12.0, mat_emit('txt_hyd', C(1.0, 0.62, 0.22), 22.0),
+    add_text('洪崖洞', (-460.0, 302.0, 82.0), 12.0, mat_emit('txt_hyd', C(1.0, 0.62, 0.22), 7.0),
              normal=(0, 1, 0))
     # 重庆 on a Nan'an tower across the Yangtze
-    add_text('重庆', (620.0, -800.0, 176.0), 58.0, mat_emit('txt_cq', C(1.0, 0.36, 0.18), 30.0),
+    add_text('重庆', (620.0, -800.0, 176.0), 58.0, mat_emit('txt_cq', C(1.0, 0.36, 0.18), 9.0),
              normal=(0, 1, 0))
     # 两江游 on the big cruise boat
-    add_text('两江游', (404.0, 306.0, 19.0), 8.0, mat_emit('txt_ljy', C(1.0, 0.32, 0.78), 24.0),
+    add_text('两江游', (404.0, 306.0, 19.0), 8.0, mat_emit('txt_ljy', C(1.0, 0.32, 0.78), 7.0),
              normal=(0, 1, 0))
     # 重庆大剧院 on the north bank theatre
-    add_text('大剧院', (330.0, 610.0, 62.0), 14.0, mat_emit('txt_djy', C(0.42, 0.92, 1.0), 20.0),
+    add_text('大剧院', (330.0, 610.0, 62.0), 14.0, mat_emit('txt_djy', C(0.42, 0.92, 1.0), 6.0),
              normal=(0, -1, 0))
     # 火锅 on a low riverside building
-    add_text('火锅', (150.0, -420.0, 44.0), 9.0, mat_emit('txt_hg', C(1.0, 0.24, 0.2), 18.0),
+    add_text('火锅', (150.0, -420.0, 44.0), 9.0, mat_emit('txt_hg', C(1.0, 0.24, 0.2), 6.0),
              normal=(0, 1, 0))
 
 
@@ -932,12 +932,12 @@ def build_traffic(M):
 def build_fog(M):
     f = CFG['fog']
     # global haze
-    m1 = mat_volume('CTM_haze', color=(0.66, 0.72, 0.86), density=0.00055 * f,
+    m1 = mat_volume('CTM_haze', color=(0.66, 0.72, 0.86), density=0.00026 * f,
                     anisotropy=0.55)
     ob = box('HAZE', 9000.0, 9000.0, 1200.0, (0, 0, -100), mat=m1)
     # low river mist (noise modulated, fades out with height)
-    m2 = mat_volume('CTM_mist', color=(0.78, 0.82, 0.92), density=0.010 * f,
-                    anisotropy=0.72, noise_scale=0.0022, noise_lo=0.15, noise_hi=1.0,
+    m2 = mat_volume('CTM_mist', color=(0.78, 0.82, 0.92), density=0.0020 * f,
+                    anisotropy=0.72, noise_scale=0.0022, noise_lo=0.10, noise_hi=1.0,
                     z_fade=(0.0, 130.0))
     box('MIST', 6000.0, 6000.0, 130.0, (0, 0, 0), mat=m2)
 
@@ -1033,7 +1033,7 @@ def add_point(name, loc, energy, color, radius=1.2):
 def build_lights(sc, sun_dir):
     # low warm sun (just above the horizon, behind the towers)
     sd = bpy.data.lights.new('SUN', 'SUN')
-    sd.energy = 1.6
+    sd.energy = 0.9
     sd.color = (1.0, 0.52, 0.28)
     sd.angle = math.radians(7.0)
     sun = bpy.data.objects.new('SUN', sd)
@@ -1043,26 +1043,26 @@ def build_lights(sc, sun_dir):
     # Raffles facade uplights (volumetric shafts)
     for i, (x, y) in enumerate([(-150, 60), (0, 90), (140, 50), (240, 0)]):
         add_spot('RFT_uplight%d' % i, (x, y - 4, PEN_TOP + 2.0),
-                 (x, y - 10, PEN_TOP + 200.0), 900000.0, (0.82, 0.90, 1.0),
+                 (x, y - 10, PEN_TOP + 200.0), 260000.0, (0.82, 0.90, 1.0),
                  size=6.0, angle=30.0)
     # plaza warm floods
-    add_spot('plaza_flood', (250.0, 0.0, 70.0), (300.0, 0.0, 18.0), 60000.0,
+    add_spot('plaza_flood', (250.0, 0.0, 70.0), (300.0, 0.0, 18.0), 22000.0,
              (1.0, 0.78, 0.5), size=4.0, angle=55.0)
     # Hongyadong warm wash
-    add_spot('hyd_wash', (-460.0, 360.0, 96.0), (-460.0, 250.0, 30.0), 140000.0,
+    add_spot('hyd_wash', (-460.0, 360.0, 96.0), (-460.0, 250.0, 30.0), 45000.0,
              (1.0, 0.62, 0.3), size=8.0, angle=60.0)
     # lamp point lights on the plaza
     for i in range(6):
         py = -100.0 + i * 40.0
-        add_point('pl%d' % i, (250.0, py, 24.0), 900.0, (1.0, 0.78, 0.5), radius=1.0)
+        add_point('pl%d' % i, (250.0, py, 24.0), 320.0, (1.0, 0.78, 0.5), radius=1.0)
     for i in range(4):
-        add_point('dk%d' % i, (440.0, -60.0 + i * 40.0, 14.0), 500.0, (1.0, 0.8, 0.55))
+        add_point('dk%d' % i, (440.0, -60.0 + i * 40.0, 14.0), 180.0, (1.0, 0.8, 0.55))
     # bridge glow (a couple of soft fills, cheap)
-    add_point('qs_glow', (-380.0, 455.0, 150.0), 60000.0, (0.85, 0.92, 1.0), radius=10.0)
-    add_point('ds_glow', (-268.0, -700.0, 165.0), 60000.0, (0.85, 0.92, 1.0), radius=10.0)
+    add_point('qs_glow', (-380.0, 455.0, 150.0), 14000.0, (0.85, 0.92, 1.0), radius=10.0)
+    add_point('ds_glow', (-268.0, -700.0, 165.0), 14000.0, (0.85, 0.92, 1.0), radius=10.0)
     # boat lights
-    add_point('boat_a_l', (404.0, 306.0, 14.0), 12000.0, (1.0, 0.8, 0.55), radius=4.0)
-    add_point('boat_b_l', (180.0, 430.0, 12.0), 8000.0, (1.0, 0.8, 0.55), radius=4.0)
+    add_point('boat_a_l', (404.0, 306.0, 14.0), 3500.0, (1.0, 0.8, 0.55), radius=4.0)
+    add_point('boat_b_l', (180.0, 430.0, 12.0), 2500.0, (1.0, 0.8, 0.55), radius=4.0)
 
 
 # ============================================================================
