@@ -1112,15 +1112,15 @@ def setup_camera(sc, n_frames):
     rig_keys = [Vector((930.0, 300.0, 5.0)),
                 Vector((760.0, 215.0, 12.0)),
                 Vector((560.0, 90.0, 28.0)),
-                Vector((390.0, -60.0, 52.0)),
-                Vector((250.0, -150.0, 82.0)),
-                Vector((150.0, -205.0, 112.0))]
+                Vector((400.0, -70.0, 50.0)),
+                Vector((470.0, -250.0, 88.0)),
+                Vector((330.0, -330.0, 140.0))]
     tgt_keys = [Vector((60.0, 20.0, 110.0)),
                 Vector((40.0, 25.0, 130.0)),
-                Vector((10.0, 30.0, 160.0)),
-                Vector((-20.0, 20.0, 195.0)),
-                Vector((-60.0, 10.0, 225.0)),
-                Vector((-110.0, 0.0, 255.0))]
+                Vector((15.0, 30.0, 160.0)),
+                Vector((-10.0, 25.0, 195.0)),
+                Vector((-20.0, 20.0, 210.0)),
+                Vector((0.0, 15.0, 195.0))]
 
     # keyframe every 2 frames, with smoothstep-ish easing + handheld shake
     frames = list(range(1, n_frames + 1, 2))
@@ -1139,7 +1139,7 @@ def setup_camera(sc, n_frames):
         rig.keyframe_insert('location', frame=f)
         tgt.location = (q.x + s2 * 0.55, q.y + s1 * 0.55, q.z + s3 * 0.30)
         tgt.keyframe_insert('location', frame=f)
-        cd.lens = 23.0 + 11.0 * (t * t * (3.0 - 2.0 * t))
+        cd.lens = 23.0 + 9.0 * (t * t * (3.0 - 2.0 * t))
         cd.keyframe_insert('lens', frame=f)
 
     sc.frame_start = 1
